@@ -44,6 +44,7 @@ add_library(cosmosim_physics STATIC
     src/quasar.c
     src/sph.c
     src/cosmosim_api.c
+    src/dump.c
 )
 target_include_directories(cosmosim_physics PUBLIC src)
 target_link_libraries(cosmosim_physics PRIVATE m)

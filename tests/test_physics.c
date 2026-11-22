@@ -9,6 +9,8 @@
 #include "quasar.h"
 #include "sph.h"
 #include "cosmosim_api.h"
+#include "dump.h"
+#include <unistd.h>
 
 static int tests_run = 0;
 static int tests_passed = 0;
@@ -526,6 +528,78 @@ static int test_jet_spawn_direction(void)
         ASSERT(v_spin > 1.0, "jet should have significant spin-axis velocity");
     }
 
+    return 1;
+}
+
+static int test_spawned_bodies_get_fresh_ids(void)
+{
+    Body bodies[10];
+    memset(bodies, 0, sizeof(bodies));
+    bodies[0].type = BODY_SMBH;
+    bodies[0].mass = 100.0;
+    bodies[0].accretion_rate = 50.0;
+    bodies[0].spin_z = 1.0;
+    bodies[0].id = 0;
+    QuasarConfig cfg = quasar_default_config();
+    cfg.jet_cap = 10;
+    int n = 1;
+    quasar_set_next_id(1);
+    quasar_step(bodies, &n, 10, &cfg, 0.005);
+    ASSERT(n > 1, "jets should have been spawned");
+    for (int i = 1; i < n; i++) {
+        ASSERT(bodies[i].id >= 1, "spawned body id continues from the seed");
+        for (int j = 1; j < i; j++)
+            ASSERT(bodies[i].id != bodies[j].id, "spawned ids are unique");
+    }
+    return 1;
+}
+
+static int test_dump_round_trip(void)
+{
+    char dir[] = "/tmp/cosmosim-dump-XXXXXX";
+    ASSERT(mkdtemp(dir) != NULL, "temp dir");
+    Body bodies[3];
+    memset(bodies, 0, sizeof(bodies));
+    bodies[0].type = BODY_STAR; bodies[0].mass = 1.0; bodies[0].x = 1.5; bodies[0].id = 7;
+    bodies[1].type = BODY_GAS;  bodies[1].mass = 0.0; bodies[1].id = 8;   /* dead: skipped */
+    bodies[2].type = BODY_SMBH; bodies[2].mass = 50.0; bodies[2].spin_z = 1.0;
+    bodies[2].accretion_rate = 0.25; bodies[2].id = 9;
+    ASSERT(dump_begin(dir, 0.01) == 0, "dump_begin");
+    ASSERT(dump_frame(bodies, 3, 0, 0.5) == 2, "two live bodies written");
+    dump_end();
+
+    char path[300];
+    snprintf(path, sizeof(path), "%s/bodies_000000.bin", dir);
+    FILE *f = fopen(path, "rb");
+    ASSERT(f != NULL, "frame file exists");
+    unsigned char hdr[20];
+    ASSERT(fread(hdr, 1, 20, f) == 20, "header");
+    ASSERT(memcmp(hdr, "CSD1", 4) == 0, "magic");
+    unsigned int version, count; double time;
+    memcpy(&version, hdr + 4, 4); memcpy(&count, hdr + 8, 4); memcpy(&time, hdr + 12, 8);
+    ASSERT(version == 1 && count == 2, "header version and count");
+    ASSERT_NEAR(time, 0.5, 1e-12, "header time");
+    unsigned char rec[64];
+    ASSERT(fread(rec, 1, 64, f) == 64, "first record");
+    float x; unsigned int type, id;
+    memcpy(&x, rec, 4); memcpy(&type, rec + 28, 4); memcpy(&id, rec + 60, 4);
+    ASSERT_NEAR(x, 1.5, 1e-6, "record x");
+    ASSERT(type == 0 && id == 7, "record type and id");
+    ASSERT(fread(rec, 1, 64, f) == 64, "second record");
+    float mdot; memcpy(&mdot, rec + 44, 4); memcpy(&id, rec + 60, 4);
+    ASSERT_NEAR(mdot, 0.25, 1e-6, "smbh mdot");
+    ASSERT(id == 9, "dead body skipped, smbh is second");
+    ASSERT(fread(rec, 1, 1, f) == 0, "no trailing bytes");
+    fclose(f);
+
+    snprintf(path, sizeof(path), "%s/cosmosim.json", dir);
+    f = fopen(path, "rb");
+    ASSERT(f != NULL, "index exists");
+    char json[512] = {0};
+    size_t len = fread(json, 1, sizeof(json) - 1, f);
+    fclose(f);
+    ASSERT(len > 0 && strstr(json, "\"cosmosim-dump/1\"") != NULL, "index names the format");
+    ASSERT(strstr(json, "bodies_000000.bin") != NULL, "index lists the frame");
     return 1;
 }
 
@@ -1183,6 +1257,8 @@ int main(void)
     RUN_TEST(test_jet_ring_spawns_multiple_particles);
     RUN_TEST(test_jet_approaching_vs_receding_velocity);
     RUN_TEST(test_lobe_spawns_on_jet_death);
+    RUN_TEST(test_spawned_bodies_get_fresh_ids);
+    RUN_TEST(test_dump_round_trip);
 
     // SPH neighbor finding tests
     RUN_TEST(test_sph_neighbor_count);

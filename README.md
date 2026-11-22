@@ -75,7 +75,16 @@ cmake --build build
 
 # Encode frames to video
 ffmpeg -framerate 60 -i frames/frame_%06d.ppm -c:v libx264 -pix_fmt yuv420p output.mp4
+
+# Also dump the bodies of every rendered frame for the cosmoviz viewer
+./build/cosmosim -q -m -n 20000 --render frames --frames 90 --render-substeps 16 --dump dump
+# then: cd ../cosmoviz/tools && uv run cosmoviz convert ../../cosmosim/dump -o ../demo/cosmosim-merger
 ```
+
+`--dump <dir>` (with `--render`) writes `cosmosim.json` and one `bodies_NNNNNN.bin` per frame
+(20-byte header `CSD1 u32 version u32 n f64 time`, then 64-byte records `f32 x y z vx vy vz mass;
+u32 type; f32 sx sy sz mdot lum rho u; u32 id`). Dead bodies are skipped; `id` is stable across
+compaction so the viewer can interpolate between frames.
 
 ### Controls (Interactive Mode)
 

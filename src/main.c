@@ -13,6 +13,7 @@
 #include "renderer.h"
 #include "initial_conditions.h"
 #include "quasar.h"
+#include "dump.h"
 
 #define DEFAULT_N                  20000
 #define G                          1.0
@@ -216,6 +217,7 @@ int main(int argc, char **argv)
 
     /* Offline render options */
     const char *render_dir = NULL;
+    const char *dump_dir = NULL;
     int render_width = DEFAULT_RENDER_WIDTH;
     int render_height = DEFAULT_RENDER_HEIGHT;
     int render_frames = DEFAULT_RENDER_FRAMES;
@@ -248,6 +250,8 @@ int main(int argc, char **argv)
             feedback_strength = atof(argv[++i]);
         } else if (strcmp(argv[i], "--render") == 0 && i + 1 < argc) {
             render_dir = argv[++i];
+        } else if (strcmp(argv[i], "--dump") == 0 && i + 1 < argc) {
+            dump_dir = argv[++i];
         } else if (strcmp(argv[i], "--frames") == 0 && i + 1 < argc) {
             render_frames = atoi(argv[++i]);
         } else if (strcmp(argv[i], "--width") == 0 && i + 1 < argc) {
@@ -276,6 +280,7 @@ int main(int argc, char **argv)
                    "  --feedback-strength <s> Feedback multiplier (default %.1f)\n"
                    "\nOffline rendering:\n"
                    "  --render <dir>          Render frames to directory (PPM format)\n"
+                   "  --dump <dir>            With --render: write per-frame body dumps for cosmoviz\n"
                    "  --frames <n>            Number of frames (default %d)\n"
                    "  --width <w>             Output width (default %d)\n"
                    "  --height <h>            Output height (default %d)\n"
@@ -401,6 +406,11 @@ int main(int argc, char **argv)
         }
     }
 
+    // Stable ids: bodies spawned later (jets, lobes) continue the sequence
+    for (int i = 0; i < n + n_dust; i++)
+        bodies[i].id = i;
+    quasar_set_next_id(n + n_dust);
+
     // Compute initial accelerations (include dust particles in the gravity computation)
     int initial_n = n + n_dust;
     integrator_init_accelerations(bodies, initial_n, G, SOFTENING, theta, pool);
@@ -418,8 +428,16 @@ int main(int argc, char **argv)
     int compact_interval = high_fidelity ? 60 : 120;
 
     /* ---- Offline render mode ---- */
+    if (dump_dir && !render_dir) {
+        fprintf(stderr, "--dump requires --render <dir>\n");
+        return 1;
+    }
     if (render_dir) {
         mkdir(render_dir, 0755);
+        if (dump_dir && dump_begin(dump_dir, dt) != 0) {
+            fprintf(stderr, "Failed to open dump directory %s\n", dump_dir);
+            return 1;
+        }
 
         if (setup_render_fbo(render_width, render_height) != 0) {
             fprintf(stderr, "Failed to create render FBO\n");
@@ -487,6 +505,8 @@ int main(int argc, char **argv)
                     compact_counter = 0;
                 }
             }
+            if (dump_dir)
+                dump_frame(bodies, current_n, frame, (double)(frame + 1) * substeps * dt);
 
             /* Camera: track SMBH(s) with dynamic distance */
             render_cam.azimuth += orbit_speed;
@@ -613,6 +633,8 @@ int main(int argc, char **argv)
                "-c:v libx264 -pix_fmt yuv420p output.mp4\n",
                render_dir);
 
+        if (dump_dir)
+            dump_end();
         free(pixels);
         glDeleteFramebuffers(1, &render_fbo);
         glDeleteTextures(1, &render_color_tex);

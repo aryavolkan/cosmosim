@@ -10,6 +10,13 @@
 // xorshift64 PRNG for jet spawning
 static uint64_t qrng_state = 1;
 
+static int next_body_id = 0;
+
+void quasar_set_next_id(int next_id)
+{
+    next_body_id = next_id;
+}
+
 static uint64_t qrng_next(void)
 {
     uint64_t x = qrng_state;
@@ -328,6 +335,7 @@ static void spawn_jets(Body *bodies, int *n, int n_alloc, QuasarConfig *cfg)
                 Body *jet = &bodies[*n];
                 memset(jet, 0, sizeof(Body));
                 jet->type = BODY_JET;
+                jet->id = next_body_id++;
                 jet->lifetime = this_life;
 
                 double ring_angle = (ring_n > 1) ? 2.0 * M_PI * r / ring_n + angle : angle;
@@ -378,6 +386,7 @@ static void decay_jets(Body *bodies, int *n, int n_alloc, QuasarConfig *cfg, dou
                 Body *lobe = &bodies[*n];
                 memset(lobe, 0, sizeof(Body));
                 lobe->type = BODY_LOBE;
+                lobe->id = next_body_id++;
                 lobe->mass = bodies[i].mass * 0.5;
                 lobe->x = bodies[i].x;
                 lobe->y = bodies[i].y;

@@ -23,6 +23,9 @@ typedef struct {
 
 QuasarConfig quasar_default_config(void);
 
+// Seed the id counter used for bodies spawned by quasar_step (jets, lobes).
+void quasar_set_next_id(int next_id);
+
 // Run one quasar physics step. Called after octree force computation, before drift.
 // bodies: array of bodies (may grow if jets spawn)
 // n: pointer to current body count (updated if jets spawn or compaction occurs)

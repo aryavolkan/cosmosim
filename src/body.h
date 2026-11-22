@@ -24,6 +24,7 @@ typedef struct {
     double pressure;               // SPH: P = (γ-1) * ρ * u
     double internal_energy;        // SPH: u (thermal energy per unit mass)
     double smoothing_h;            // SPH: adaptive smoothing length
+    int id;                        // stable identity across compaction (for dumps)
 } Body;
 
 #endif
