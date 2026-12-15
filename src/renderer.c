@@ -48,6 +48,10 @@ static char *read_file(const char *path)
     long len = ftell(f);
     fseek(f, 0, SEEK_SET);
     char *buf = malloc(len + 1);
+    if (!buf) {
+        fclose(f);
+        return NULL;
+    }
     size_t rd = fread(buf, 1, len, f);
     (void)rd;
     buf[len] = '\0';
@@ -518,23 +522,23 @@ void renderer_draw(const Body *bodies,
                                   view[1] * sx + view[5] * sy + view[9] * sz + view[13],
                                   view[2] * sx + view[6] * sy + view[10] * sz + view[14],
                                   view[3] * sx + view[7] * sy + view[11] * sz + view[15]};
-            float clip_x =
-                proj[0] * smv[0] + proj[4] * smv[1] + proj[8] * smv[2] + proj[12] * smv[3];
-            float clip_y =
-                proj[1] * smv[0] + proj[5] * smv[1] + proj[9] * smv[2] + proj[13] * smv[3];
             float clip_w =
                 proj[3] * smv[0] + proj[7] * smv[1] + proj[11] * smv[2] + proj[15] * smv[3];
 
             smbh_screens[s * 2 + 0] = 0.5f;
             smbh_screens[s * 2 + 1] = 0.5f;
             if (clip_w > 0.001f) {
+                float clip_x =
+                    proj[0] * smv[0] + proj[4] * smv[1] + proj[8] * smv[2] + proj[12] * smv[3];
+                float clip_y =
+                    proj[1] * smv[0] + proj[5] * smv[1] + proj[9] * smv[2] + proj[13] * smv[3];
                 smbh_screens[s * 2 + 0] = (clip_x / clip_w) * 0.5f + 0.5f;
                 smbh_screens[s * 2 + 1] = (clip_y / clip_w) * 0.5f + 0.5f;
             }
 
             float depth = -smv[2];
-            float r_s = rcfg->smbhs[s].mass * 0.0005f;
             if (depth > 0.1f) {
+                float r_s = rcfg->smbhs[s].mass * 0.0005f;
                 smbh_eh_radii[s] = r_s * proj[0] / depth * 0.5f;
                 if (smbh_eh_radii[s] > 0.06f)
                     smbh_eh_radii[s] = 0.06f;

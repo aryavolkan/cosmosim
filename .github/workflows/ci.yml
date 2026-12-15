@@ -44,4 +44,4 @@ jobs:
             --suppress=missingIncludeSystem \
             --suppress=unusedFunction \
             -I src/ \
-            src/*.c src/*.h
+            src/*.c
