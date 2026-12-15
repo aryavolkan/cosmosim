@@ -22,8 +22,14 @@ int dump_begin(const char *dir, double dt)
     return 0;
 }
 
-static void put_f32(unsigned char *p, float v) { memcpy(p, &v, 4); }
-static void put_u32(unsigned char *p, uint32_t v) { memcpy(p, &v, 4); }
+static void put_f32(unsigned char *p, float v)
+{
+    memcpy(p, &v, 4);
+}
+static void put_u32(unsigned char *p, uint32_t v)
+{
+    memcpy(p, &v, 4);
+}
 
 int dump_frame(const Body *bodies, int n, int frame, double time)
 {
@@ -69,7 +75,8 @@ int dump_frame(const Body *bodies, int n, int frame, double time)
     put_u32(hdr + 8, written);
     fwrite(hdr + 8, 1, 4, f);
     fclose(f);
-    fprintf(index_file, "%s{\"t\": %.17g, \"file\": \"%s\"}", frames_written ? ", " : "", time, name);
+    fprintf(
+        index_file, "%s{\"t\": %.17g, \"file\": \"%s\"}", frames_written ? ", " : "", time, name);
     frames_written++;
     return (int)written;
 }

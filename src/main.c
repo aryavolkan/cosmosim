@@ -267,47 +267,48 @@ int main(int argc, char **argv)
         } else if (strcmp(argv[i], "--cam-elevation") == 0 && i + 1 < argc) {
             cam_elevation = (float)atof(argv[++i]);
         } else if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
-            printf("Usage: cosmosim [options]\n"
-                   "  -n <count>              Number of bodies (default %d)\n"
-                   "  -m, --merger            Galaxy merger mode\n"
-                   "  -q, --quasar            Enable quasar physics (SMBH + accretion + jets)\n"
-                   "  --high-fidelity         Higher substeps and jet density\n"
-                   "  -dt <value>             Timestep (default %.4f)\n"
-                   "  -t <theta>              Barnes-Hut opening angle (default %.1f)\n"
-                   "  --smbh-mass <frac>      SMBH mass fraction (default %.2f)\n"
-                   "  --accretion-radius <r>  Accretion radius (default %.1f)\n"
-                   "  --jet-speed <v>         Jet particle speed (default %.1f)\n"
-                   "  --feedback-strength <s> Feedback multiplier (default %.1f)\n"
-                   "\nOffline rendering:\n"
-                   "  --render <dir>          Render frames to directory (PPM format)\n"
-                   "  --dump <dir>            With --render: write per-frame body dumps for cosmoviz\n"
-                   "  --frames <n>            Number of frames (default %d)\n"
-                   "  --width <w>             Output width (default %d)\n"
-                   "  --height <h>            Output height (default %d)\n"
-                   "  --render-substeps <n>   Physics substeps per frame (default %d)\n"
-                   "  --orbit-speed <f>       Camera orbit speed in rad/frame (default %.3f)\n"
-                   "\nControls (interactive mode):\n"
-                   "  Scroll        Zoom in/out\n"
-                   "  Left-drag     Orbit camera\n"
-                   "  Right-drag    Pan\n"
-                   "  Space         Pause/resume\n"
-                   "  R             Reset camera\n"
-                   "  Q/Esc         Quit\n"
-                   "\nCombine frames into video:\n"
-                   "  ffmpeg -framerate 60 -i <dir>/frame_%%06d.ppm -c:v libx264 -pix_fmt yuv420p "
-                   "out.mp4\n",
-                   DEFAULT_N,
-                   DT,
-                   THETA,
-                   DEFAULT_SMBH_MASS_FRAC,
-                   DEFAULT_ACCRETION_RADIUS,
-                   DEFAULT_JET_SPEED,
-                   DEFAULT_FEEDBACK_STRENGTH,
-                   DEFAULT_RENDER_FRAMES,
-                   DEFAULT_RENDER_WIDTH,
-                   DEFAULT_RENDER_HEIGHT,
-                   DEFAULT_RENDER_SUBSTEPS,
-                   (double)DEFAULT_RENDER_ORBIT_SPEED);
+            printf(
+                "Usage: cosmosim [options]\n"
+                "  -n <count>              Number of bodies (default %d)\n"
+                "  -m, --merger            Galaxy merger mode\n"
+                "  -q, --quasar            Enable quasar physics (SMBH + accretion + jets)\n"
+                "  --high-fidelity         Higher substeps and jet density\n"
+                "  -dt <value>             Timestep (default %.4f)\n"
+                "  -t <theta>              Barnes-Hut opening angle (default %.1f)\n"
+                "  --smbh-mass <frac>      SMBH mass fraction (default %.2f)\n"
+                "  --accretion-radius <r>  Accretion radius (default %.1f)\n"
+                "  --jet-speed <v>         Jet particle speed (default %.1f)\n"
+                "  --feedback-strength <s> Feedback multiplier (default %.1f)\n"
+                "\nOffline rendering:\n"
+                "  --render <dir>          Render frames to directory (PPM format)\n"
+                "  --dump <dir>            With --render: write per-frame body dumps for cosmoviz\n"
+                "  --frames <n>            Number of frames (default %d)\n"
+                "  --width <w>             Output width (default %d)\n"
+                "  --height <h>            Output height (default %d)\n"
+                "  --render-substeps <n>   Physics substeps per frame (default %d)\n"
+                "  --orbit-speed <f>       Camera orbit speed in rad/frame (default %.3f)\n"
+                "\nControls (interactive mode):\n"
+                "  Scroll        Zoom in/out\n"
+                "  Left-drag     Orbit camera\n"
+                "  Right-drag    Pan\n"
+                "  Space         Pause/resume\n"
+                "  R             Reset camera\n"
+                "  Q/Esc         Quit\n"
+                "\nCombine frames into video:\n"
+                "  ffmpeg -framerate 60 -i <dir>/frame_%%06d.ppm -c:v libx264 -pix_fmt yuv420p "
+                "out.mp4\n",
+                DEFAULT_N,
+                DT,
+                THETA,
+                DEFAULT_SMBH_MASS_FRAC,
+                DEFAULT_ACCRETION_RADIUS,
+                DEFAULT_JET_SPEED,
+                DEFAULT_FEEDBACK_STRENGTH,
+                DEFAULT_RENDER_FRAMES,
+                DEFAULT_RENDER_WIDTH,
+                DEFAULT_RENDER_HEIGHT,
+                DEFAULT_RENDER_SUBSTEPS,
+                (double)DEFAULT_RENDER_ORBIT_SPEED);
             return 0;
         }
     }
