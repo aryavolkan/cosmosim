@@ -6,5 +6,7 @@ screenshots/
 *.mp4
 .worktrees/
 .superpowers/
-.claude/settings.local.json
+.claude/
+.idea/
+.vscode/
 ue/CosmosimPlugin/ThirdParty/libcosmosim/lib/
